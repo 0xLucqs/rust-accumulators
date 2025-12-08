@@ -1,3 +1,4 @@
+#[cfg(feature = "pedersen")]
 use starknet::core::types::FromStrError;
 use std::{
     fmt::{self, Debug},
@@ -22,6 +23,7 @@ pub enum HasherError {
     InvalidElementsLength,
     #[error("Fail to decode hex")]
     HexDecodeError(#[from] hex::FromHexError),
+    #[cfg(feature = "pedersen")]
     #[error("Fail to convert to felt")]
     FeltConversionError(#[from] FromStrError),
 }
@@ -53,7 +55,9 @@ pub enum HashingFunction {
     Keccak256,
     Poseidon,
     Pedersen,
-    Blake,
+    Blake2s,
+    Blake2b,
+    ZcashFlyclient,
 }
 
 impl FromStr for HashingFunction {
@@ -64,7 +68,9 @@ impl FromStr for HashingFunction {
             "keccak" => Ok(HashingFunction::Keccak256),
             "poseidon" => Ok(HashingFunction::Poseidon),
             "pedersen" => Ok(HashingFunction::Pedersen),
-            "blake" => Ok(HashingFunction::Blake),
+            "blake2s" => Ok(HashingFunction::Blake2s),
+            "blake2b" => Ok(HashingFunction::Blake2b),
+            "flyclient" | "zcash_flyclient" => Ok(HashingFunction::ZcashFlyclient),
             _ => Err(HasherError::InvalidHashingFunction),
         }
     }
@@ -76,7 +82,9 @@ impl fmt::Display for HashingFunction {
             HashingFunction::Keccak256 => write!(f, "keccak"),
             HashingFunction::Poseidon => write!(f, "poseidon"),
             HashingFunction::Pedersen => write!(f, "pedersen"),
-            HashingFunction::Blake => write!(f, "blake"),
+            HashingFunction::Blake2s => write!(f, "blake2s"),
+            HashingFunction::Blake2b => write!(f, "blake2b"),
+            HashingFunction::ZcashFlyclient => write!(f, "flyclient"),
         }
     }
 }

@@ -15,7 +15,7 @@ pub struct StarkBlakeHasher {
 
 impl Hasher for StarkBlakeHasher {
     fn get_name(&self) -> HashingFunction {
-        HashingFunction::Blake
+        HashingFunction::Blake2s
     }
 
     /// Hashes a data which is a vector of strings

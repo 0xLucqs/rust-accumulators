@@ -3,7 +3,7 @@ pub use self::mmrs::*;
 
 mod formatting;
 pub use self::formatting::*;
-mod helpers;
+pub mod helpers;
 pub use self::helpers::*;
 
 mod core;

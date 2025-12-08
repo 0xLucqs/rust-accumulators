@@ -1,4 +1,4 @@
-use std::collections::{HashMap, VecDeque};
+use std::collections::HashMap;
 use std::str::FromStr;
 use std::sync::Arc;
 use thiserror::Error;
@@ -539,14 +539,14 @@ impl MMR {
             0 => Ok("0x0".to_string()),
             1 => Ok(peaks_hashes[0].clone()),
             _ => {
-                let mut peaks_hashes: VecDeque<String> = peaks_hashes.into();
-                let last = peaks_hashes.pop_back().unwrap();
-                let second_last = peaks_hashes.pop_back().unwrap();
-                let root0 = self.hasher.hash(vec![second_last, last])?;
-
-                Ok(peaks_hashes.into_iter().rev().fold(root0, |prev, cur| {
-                    self.hasher.hash(vec![cur, prev]).unwrap()
-                }))
+                // Bag peaks LEFT to RIGHT (as per zcash_history/ZIP-221):
+                // For peaks [A, B, C]: combine(combine(A, B), C) = ((A, B), C)
+                let mut iter = peaks_hashes.into_iter();
+                let mut root = iter.next().unwrap();
+                for peak in iter {
+                    root = self.hasher.hash(vec![root, peak])?;
+                }
+                Ok(root)
             }
         }
     }
